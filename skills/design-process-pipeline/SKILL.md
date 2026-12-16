@@ -5,7 +5,7 @@ description: Runs a gated, studio-style 7-stage design process that takes a vagu
 
 # Design Process Pipeline
 
-*By Diana Coderina ([diana.coderina.com](https://diana.coderina.com) · [coderina.com](https://coderina.com)). Adapted from Julian Oczkowski's [designer-skills](https://github.com/julianoczkowski/designer-skills) 7-step product design process, with the discovery stage built on Matt Pocock's [`grill-me`](https://github.com/mattpocock/skills) concept. Full credits in [guides/credits-and-attributions.md](../../guides/credits-and-attributions.md).*
+*By Diana Coderina ([diana.coderina.com](https://diana.coderina.com) · [coderina.com](https://coderina.com))*
 
 "Prompt and pray" is fast and forgettable. This pipeline runs the way a good studio does: interrogate the problem, write it down, structure it, systematize it, plan it, build it, then judge it with fresh eyes. Every stage leaves a file in `docs/`, every file ends at a gate, and nothing downstream starts until the person who owns the project says yes. The result is a frontend where every layout, token, and interaction can answer the question *"why is this here?"*
 
@@ -351,8 +351,6 @@ Lead time ("Made to order, ships in 2 to 3 weeks") appears on the product card, 
 
 | Stage | Skill | Why |
 | :--- | :--- | :--- |
-| 1 | Matt Pocock's [`grill-me`](https://github.com/mattpocock/skills) | The original relentless-interview pattern this Discovery Grill builds on |
-| 1 to 7 | Julian Oczkowski's [`designer-skills`](https://github.com/julianoczkowski/designer-skills) | The 7-step process this pipeline adapts, built around Claude Code and Playwright MCP |
 | 2 | [`competitor-design-research`](../competitor-design-research/SKILL.md) | Turns references into design bets for the brief |
 | 2, 7 | Garry Tan's [`gstack`](https://github.com/garrytan/gstack) | `/plan-design-review` before building, `/design-review` after |
 | 4 | [`brand-identity-system`](../brand-identity-system/SKILL.md) | Produces the brand brief and `styles/tokens.css` |

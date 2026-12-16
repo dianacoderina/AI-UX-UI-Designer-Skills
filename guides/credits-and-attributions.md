@@ -57,7 +57,7 @@ This repository pairs original UX/UI & e-commerce skills by **Diana Coderina** (
   ```bash
   npx skills add julianoczkowski/designer-skills
   ```
-- **Attribution:** Inspired our adapted [design-process-pipeline](../skills/design-process-pipeline/SKILL.md) (alongside Matt Pocock's `grill-me` concept at [github.com/mattpocock/skills](https://github.com/mattpocock/skills)).
+- **What it solves:** A 7-step product design process for Claude Code with Playwright MCP.
 
 ### 7. Additional Design, Motion & Quality Skills
 - **Frontend Design** — Anthropic (`anthropics/skills` · `--skill frontend-design`)

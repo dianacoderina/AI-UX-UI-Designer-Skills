@@ -99,7 +99,7 @@ Great curation gives full credit to the builders who raised the bar. These estab
 | **Vercel Labs** — **`web-design-guidelines`** | Pre-launch UI and interaction review for missed details and usability gaps. | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)<br>`npx skills add vercel-labs/agent-skills --skill web-design-guidelines` |
 | **Together AI (`Nutlope`)** — **`Hallmark`** | 50 curated looks, real credited photography, zero invented metrics, and 8-width responsive checks. | [Nutlope/hallmark](https://github.com/Nutlope/hallmark)<br>`npx skills add nutlope/hallmark -g` |
 | **Paul Bakaus** — **`Impeccable`** | Recognizes 68 AI-slop patterns and responds to real design critique words like *"bolder"* or *"quieter"*. | [pbakaus/impeccable](https://github.com/pbakaus/impeccable)<br>`npx impeccable install` |
-| **Julian Oczkowski** — **`designer-skills`** | 7-step product design process for Claude Code + Playwright MCP (credited inspiration for our adapted pipeline). | [julianoczkowski/designer-skills](https://github.com/julianoczkowski/designer-skills)<br>`npx skills add julianoczkowski/designer-skills` |
+| **Julian Oczkowski** — **`designer-skills`** | 7-step product design process for Claude Code + Playwright MCP. | [julianoczkowski/designer-skills](https://github.com/julianoczkowski/designer-skills)<br>`npx skills add julianoczkowski/designer-skills` |
 
 See [`guides/credits-and-attributions.md`](guides/credits-and-attributions.md) for the complete list of credited creators.
 

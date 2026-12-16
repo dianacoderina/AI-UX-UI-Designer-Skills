@@ -1,6 +1,6 @@
 # Discovery Question Bank
 
-*Stage 1 reference for the [design-process-pipeline](../SKILL.md). Built on Matt Pocock's [`grill-me`](https://github.com/mattpocock/skills) idea: interview relentlessly until the plan is unambiguous, but do it kindly and with a recommendation in hand.*
+*Stage 1 reference for the [design-process-pipeline](../SKILL.md). Interview relentlessly until the plan is unambiguous, but do it kindly and with a recommendation in hand.*
 
 Read this when starting Stage 1, or the merged grill in Sprint mode. Use the **core set** for every project, then add the section for the project type. Never ask every question here. Pick the ones whose answers would change the design.
 
