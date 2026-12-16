@@ -1,0 +1,19 @@
+{
+  "name": "coderina-skills",
+  "owner": {
+    "name": "Diana Coderina"
+  },
+  "metadata": {
+    "description": "Process before pixels. Taste before templates. Agent skills for UX/UI designers and e-commerce builders.",
+    "version": "1.1.0"
+  },
+  "plugins": [
+    {
+      "name": "coderina-skills",
+      "source": "./",
+      "description": "Five original design skills: brand-identity-system, design-process-pipeline, ecommerce-ux-auditor, competitor-design-research, svg-cartoon-director.",
+      "version": "1.1.0",
+      "category": "design"
+    }
+  ]
+}

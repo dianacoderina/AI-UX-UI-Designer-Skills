@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Tomo and the Spark | SVG Cartoon Director starter</title>
+<!--
+  SVG Cartoon Director: starter template
+  by Diana Coderina (diana.coderina.com)
+
+  One self-contained file: 1080x1920 stage, stepped 12 fps timeline,
+  caption track, synthesized Web Audio cues, countdown, final-frame hold.
+
+  URL flags
+    ?debug=1        safe-zone guides + timecode; Arrow keys step frames while idle
+    ?t=4.25         render a single still at 4.25 s (storyboard frames, posters)
+    ?mute=1         no audio; visuals run on the wall clock
+    ?motion=full    ignore prefers-reduced-motion (for recording)
+
+  Keys
+    Space / Enter   play (countdown 3-2-1, plays once, holds final frame)
+    R               reset after the film ends
+    Left / Right    (debug, idle) step one frame; hold Shift for one second
+
+  To make your own film, edit only the sections marked EDIT: palette,
+  SVG cast/sets, SHOTS, CAPTIONS, CUES. The engine below them stays the same.
+-->
+<style>
+  /* EDIT: the locked 8-colour palette. Every fill/stroke uses these. */
+  :root {
+    --ink:   #2B2233;  /* outlines, type stroke, darkest shapes */
+    --night: #1E2240;  /* sky top */
+    --dusk:  #3A3566;  /* sky bottom */
+    --moon:  #CFC8E8;  /* cool light, wings */
+    --paper: #F3E6C8;  /* lantern paper, UI text */
+    --warm:  #FFD98A;  /* lit paper */
+    --blush: #E9877A;  /* accent 2: cheeks, tassel */
+    --spark: #F4C543;  /* accent 1: captions, glow, firefly */
+  }
+
+  html, body { margin: 0; height: 100%; background: #0B0B10; overflow: hidden; }
+  #stage {
+    position: absolute; left: 0; top: 0;
+    width: 1080px; height: 1920px;
+    transform-origin: 0 0;
+    overflow: hidden;
+    background: var(--night);
+  }
+  #film { display: block; width: 1080px; height: 1920px; }
+
+  /* palette classes for SVG */
+  .ink-fill   { fill: var(--ink); }
+  .paper-fill { fill: var(--paper); }
+  .warm-fill  { fill: var(--warm); }
+  .blush-fill { fill: var(--blush); }
+  .spark-fill { fill: var(--spark); }
+  .moon-fill  { fill: var(--moon); }
+  .line { stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+  .no-fill { fill: none; }
+
+  .caption {
+    font: 900 92px/1 "Arial Rounded MT Bold", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    fill: var(--spark);
+    stroke: var(--ink);
+    stroke-width: 22px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+    letter-spacing: 1px;
+  }
+
+  /* debug guides */
+  .guide-block { fill: #FF3B3B; fill-opacity: 0.16; }
+  .guide-safe  { fill: none; stroke: #3BFF9A; stroke-width: 4; stroke-dasharray: 18 12; }
+  .guide-line  { stroke: #3BFF9A; stroke-opacity: 0.45; stroke-width: 2; }
+  .guide-label { font: 600 30px/1 ui-monospace, Menlo, monospace; fill: #FFFFFF; }
+  .timecode    { font: 700 44px/1 ui-monospace, Menlo, monospace; fill: #FFFFFF; }
+
+  /* controls */
+  #controls {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 48px;
+    background: rgba(11, 11, 16, 0.55);
+  }
+  #play {
+    width: 260px; height: 260px; border-radius: 50%;
+    border: 10px solid var(--ink);
+    background: var(--spark);
+    box-shadow: 0 16px 0 var(--ink);
+    cursor: pointer;
+    display: grid; place-items: center;
+    padding: 0;
+  }
+  #play:active { transform: translateY(8px); box-shadow: 0 8px 0 var(--ink); }
+  #play:focus-visible { outline: 8px solid #FFFFFF; outline-offset: 12px; }
+  #play svg { width: 110px; height: 110px; margin-left: 18px; }
+  #hint { font: 600 34px/1.4 system-ui, sans-serif; color: var(--paper); text-align: center; margin: 0; }
+  #countdown {
+    position: absolute; inset: 0;
+    display: none; place-items: center;
+    font: 900 360px/1 system-ui, sans-serif;
+    color: var(--spark);
+    -webkit-text-stroke: 14px var(--ink);
+    paint-order: stroke fill;
+    background: rgba(11, 11, 16, 0.6);
+  }
+  #countdown.show { display: grid; }
+  .hidden { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="film" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="filmTitle">
+    <title id="filmTitle">Tomo the paper lantern waits in the dark, meets a firefly, and learns to glow for the whole town.</title>
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color: var(--night)"/>
+        <stop offset="1" style="stop-color: var(--dusk)"/>
+      </linearGradient>
+      <radialGradient id="glowGrad">
+        <stop offset="0"    style="stop-color: var(--spark); stop-opacity: 0.9"/>
+        <stop offset="0.45" style="stop-color: var(--spark); stop-opacity: 0.32"/>
+        <stop offset="1"    style="stop-color: var(--spark); stop-opacity: 0"/>
+      </radialGradient>
+      <!-- line boil: displacement driven by noise; JS cycles the seed on twos -->
+      <filter id="boil" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence id="boilNoise" type="turbulence" baseFrequency="0.018" numOctaves="2" seed="1" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <!-- static paper grain, rendered once over the whole frame -->
+      <filter id="grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" stitchTiles="stitch"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 0.95  0 0 0 0 0.90  0 0 0 0 0.80  0 0 0 0.14 0"/>
+      </filter>
+    </defs>
+
+    <!-- EDIT: the world. The camera moves this whole group. -->
+    <g id="world">
+      <!-- oversized sky so camera moves never expose an edge -->
+      <rect x="-400" y="-400" width="1880" height="2720" fill="url(#skyGrad)"/>
+      <circle class="moon-fill" cx="850" cy="330" r="88" opacity="0.9"/>
+      <g id="stars"></g>
+
+      <!-- town silhouette -->
+      <path class="ink-fill" d="M-400 2320 L-400 1600 L-40 1600 L-40 1520 L120 1520 L120 1580 L260 1580 L260 1450 L330 1400 L400 1450 L400 1600 L560 1600 L560 1540 L700 1540 L700 1490 L760 1490 L760 1540 L880 1540 L880 1430 L1010 1430 L1010 1560 L1480 1560 L1480 2320 Z"/>
+      <g id="windows">
+        <rect class="warm-fill" x="300" y="1480" width="34" height="44" rx="4"/>
+        <rect class="warm-fill" x="20"  y="1550" width="34" height="44" rx="4"/>
+        <rect class="warm-fill" x="910" y="1470" width="34" height="44" rx="4"/>
+        <rect class="warm-fill" x="610" y="1570" width="34" height="44" rx="4"/>
+        <rect class="warm-fill" x="170" y="1610" width="34" height="44" rx="4"/>
+        <rect class="warm-fill" x="950" y="1560" width="34" height="44" rx="4"/>
+        <rect class="warm-fill" x="460" y="1640" width="34" height="44" rx="4"/>
+        <rect class="warm-fill" x="780" y="1600" width="34" height="44" rx="4"/>
+      </g>
+
+      <line class="line" x1="540" y1="-400" x2="540" y2="640" stroke-width="8"/>
+      <circle id="glow" cx="540" cy="860" r="460" fill="url(#glowGrad)" opacity="0"/>
+
+      <!-- Tomo, an original character: a paper lantern -->
+      <g id="tomo" filter="url(#boil)">
+        <rect class="ink-fill" x="470" y="636" width="140" height="44" rx="12"/>
+        <ellipse class="paper-fill line" cx="540" cy="860" rx="200" ry="190" stroke-width="12"/>
+        <ellipse id="warmth" class="warm-fill" cx="540" cy="860" rx="188" ry="178" opacity="0"/>
+        <path class="line no-fill" stroke-width="6" d="M450 680 Q360 860 450 1042 M630 680 Q720 860 630 1042"/>
+        <rect class="ink-fill" x="480" y="1040" width="120" height="36" rx="10"/>
+        <line class="line" x1="540" y1="1076" x2="540" y2="1140" stroke-width="8"/>
+        <path class="blush-fill line" stroke-width="6" d="M515 1140 L565 1140 L557 1210 L523 1210 Z"/>
+        <g id="face">
+          <ellipse id="blushL" class="blush-fill" cx="455" cy="918" rx="30" ry="16" opacity="0"/>
+          <ellipse id="blushR" class="blush-fill" cx="625" cy="918" rx="30" ry="16" opacity="0"/>
+          <g id="eyes">
+            <ellipse id="eyeL" class="ink-fill" cx="495" cy="850" rx="17" ry="26"/>
+            <ellipse id="eyeR" class="ink-fill" cx="585" cy="850" rx="17" ry="26"/>
+            <circle id="hlL" class="paper-fill" cx="500" cy="840" r="6"/>
+            <circle id="hlR" class="paper-fill" cx="590" cy="840" r="6"/>
+          </g>
+          <path id="mouth" class="line no-fill" stroke-width="9" d="M518 918 Q540 926 562 918"/>
+        </g>
+      </g>
+
+      <!-- the firefly, drawn around its own origin so translate() places it -->
+      <g id="firefly" transform="translate(1400 700)">
+        <circle r="70" fill="url(#glowGrad)"/>
+        <ellipse id="wing" class="moon-fill" cx="-4" cy="-24" rx="15" ry="24" opacity="0.85" transform="rotate(-20)"/>
+        <ellipse class="ink-fill" cx="0" cy="0" rx="22" ry="16"/>
+        <circle class="spark-fill" cx="20" cy="4" r="12"/>
+        <circle class="paper-fill" cx="-10" cy="-4" r="4"/>
+      </g>
+    </g>
+
+    <rect x="0" y="0" width="1080" height="1920" fill="#000" filter="url(#grain)" pointer-events="none"/>
+
+    <!-- caption track: one text node, centred in the lower third, inside the safe area -->
+    <text id="caption" class="caption" x="0" y="0" text-anchor="middle" dominant-baseline="middle" transform="translate(540 1400)"></text>
+
+    <!-- debug overlay (?debug=1). Margins are conservative working values, not platform specs. -->
+    <g id="debug" class="hidden" pointer-events="none">
+      <rect class="guide-block" x="0" y="0" width="1080" height="220"/>
+      <rect class="guide-block" x="0" y="1500" width="1080" height="420"/>
+      <rect class="guide-block" x="940" y="220" width="140" height="1280"/>
+      <rect class="guide-safe" x="60" y="220" width="880" height="1280"/>
+      <line class="guide-line" x1="540" y1="220" x2="540" y2="1500"/>
+      <line class="guide-line" x1="60" y1="640" x2="940" y2="640"/>
+      <line class="guide-line" x1="60" y1="1080" x2="940" y2="1080"/>
+      <text class="guide-label" x="80" y="190">top: status bar / account handle</text>
+      <text class="guide-label" x="80" y="1560">bottom: caption + UI zone, keep clear</text>
+      <text class="guide-label" x="1060" y="860" text-anchor="end" transform="rotate(-90 1010 860)">action buttons</text>
+      <text id="timecode" class="timecode" x="80" y="110">f000  0.00s</text>
+    </g>
+  </svg>
+
+  <div id="countdown" aria-hidden="true"></div>
+
+  <div id="controls">
+    <button id="play" type="button" aria-label="Play the film">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path class="ink-fill" d="M20 10 L90 50 L20 90 Z"/></svg>
+    </button>
+    <p id="hint">Space to play. Plays once, then holds the last frame.<br>Add ?debug=1 for safe-zone guides.</p>
+  </div>
+  <p id="status" class="sr-only" aria-live="polite"></p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------------------
+  // Config and URL flags
+  // ---------------------------------------------------------------------------
+  const W = 1080, H = 1920;
+  const FPS = 12;                 // stepped, "on ones" at 12 fps
+  const COUNTDOWN = 3;            // seconds of 3-2-1 before the film
+  const params = new URLSearchParams(location.search);
+  const DEBUG = params.get('debug') === '1';
+  const MUTED = params.get('mute') === '1';
+  const STILL = params.has('t') ? parseFloat(params.get('t')) : NaN;
+  const REDUCED = params.get('motion') !== 'full' &&
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------------------------------------------------------------------------
+  // Math helpers and easing
+  // ---------------------------------------------------------------------------
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const ease = {
+    linear: p => p,
+    outCubic: p => 1 - Math.pow(1 - p, 3),
+    inOutCubic: p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+    outBack: p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); }
+  };
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // DOM
+  // ---------------------------------------------------------------------------
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), world = $('world'), tomo = $('tomo');
+  const eyes = $('eyes'), eyeL = $('eyeL'), eyeR = $('eyeR'), hlL = $('hlL'), hlR = $('hlR');
+  const mouth = $('mouth'), glow = $('glow'), warmth = $('warmth');
+  const blushL = $('blushL'), blushR = $('blushR');
+  const firefly = $('firefly'), wing = $('wing');
+  const boilNoise = $('boilNoise');
+  const captionEl = $('caption'), timecodeEl = $('timecode'), debugEl = $('debug');
+  const controls = $('controls'), playBtn = $('play'), countdownEl = $('countdown'), statusEl = $('status');
+  const windowEls = Array.prototype.slice.call($('windows').children);
+
+  // Stars: seeded, so every render of the film is identical.
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const stars = [];
+  (function buildStars() {
+    const rand = mulberry32(42);
+    const group = $('stars');
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElementNS(SVGNS, 'circle');
+      c.setAttribute('cx', (-300 + rand() * 1680).toFixed(1));
+      c.setAttribute('cy', (-300 + rand() * 1650).toFixed(1));
+      c.setAttribute('r', (2 + rand() * 4).toFixed(1));
+      c.setAttribute('class', 'moon-fill');
+      group.appendChild(c);
+      stars.push(c);
+    }
+  })();
+
+  // ---------------------------------------------------------------------------
+  // EDIT: mouth shapes (swap-based expressions)
+  // ---------------------------------------------------------------------------
+  const MOUTHS = {
+    neutral:  'M518 918 Q540 926 562 918',
+    smile:    'M500 905 Q540 955 580 905',
+    surprise: 'M526 915 a14 16 0 1 0 28 0 a14 16 0 1 0 -28 0'
+  };
+
+  // A pose is everything a shot can change. Shots fill it in; applyPose draws it.
+  function basePose() {
+    return {
+      eyeDX: 0, eyeDY: 0, eyeRY: 26,
+      mouth: 'neutral',
+      lit: 0, windows: 0,
+      fx: 1400, fy: 700, fScale: 1
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // EDIT: the shot list. start/dur in seconds; camera(lt) returns the framing;
+  // draw(pose, lt) sets the subject action. lt = time local to the shot.
+  // ---------------------------------------------------------------------------
+  const SHOTS = [
+    {
+      name: '1 CU  Tomo waits in the dark',
+      start: 0, dur: 3,
+      camera: lt => ({ cx: 540, cy: 875, s: lerp(2.7, 2.9, ease.inOutCubic(seg(lt, 0, 3))) }),
+      draw: (p, lt) => {
+        if (lt >= 1.25 && lt < 1.42) p.eyeRY = 3;                  // blink: two frames
+        const look = ease.inOutCubic(seg(lt, 1.6, 2.1));            // glance up, hopeful
+        p.eyeDX = -6 * look;
+        p.eyeDY = -8 * look;
+      }
+    },
+    {
+      name: '2 MS  A spark comes knocking',
+      start: 3, dur: 3,
+      camera: () => ({ cx: 650, cy: 820, s: 1.3 }),                 // locked-off hold
+      draw: (p, lt) => {
+        const k = seg(lt, 0.15, 2.0);
+        p.fx = lerp(1250, 760, ease.outCubic(k)) + Math.sin(lt * 8) * 26 * (1 - k);
+        p.fy = lerp(520, 790, ease.inOutCubic(k)) + Math.cos(lt * 6) * 22;
+        p.eyeDX = clamp((p.fx - 540) / 22, -12, 14);                 // eyes track the firefly
+        p.eyeDY = clamp((p.fy - 850) / 22, -10, 8);
+        if (lt >= 2.0) { p.mouth = 'surprise'; p.eyeRY = 30; }
+      }
+    },
+    {
+      name: '3 WS  Tomo glows for everyone',
+      start: 6, dur: 3.5,
+      camera: lt => {
+        const e = ease.outCubic(seg(lt, 0, 3.5));
+        return { cx: 540, cy: lerp(1000, 960, e), s: lerp(1.0, 1.12, e) };   // slow push in
+      },
+      draw: (p, lt) => {
+        p.lit = ease.outCubic(seg(lt, 0.05, 0.7));
+        p.windows = seg(lt, 0.9, 2.6);
+        p.mouth = 'smile';
+        p.eyeDY = -2;
+        if (lt >= 2.2 && lt < 2.37) p.eyeRY = 3;
+        const a = lt * 2.1 - 0.6;                                     // firefly orbits
+        p.fx = 540 + Math.cos(a) * 300;
+        p.fy = 860 + Math.sin(a) * 260;
+        p.fScale = 0.9;
+      }
+    }
+  ];
+  const DURATION = SHOTS[SHOTS.length - 1].start + SHOTS[SHOTS.length - 1].dur;
+  const TOTAL_FRAMES = Math.round(DURATION * FPS);
+
+  // ---------------------------------------------------------------------------
+  // EDIT: captions, 2-4 words each. The last one runs to the end and holds.
+  // ---------------------------------------------------------------------------
+  const CAPTIONS = [
+    { start: 0.2, end: 1.4,  text: 'Every night,' },
+    { start: 1.4, end: 2.95, text: 'Tomo waited.' },
+    { start: 3.1, end: 4.5,  text: 'Then a spark' },
+    { start: 4.5, end: 5.95, text: 'came knocking.' },
+    { start: 6.2, end: 7.7,  text: 'Now Tomo glows' },
+    { start: 7.7, end: Infinity, text: 'for everyone.' }
+  ];
+
+  // ---------------------------------------------------------------------------
+  // EDIT: sound cues, in film time (seconds). See Sound below for the voices.
+  // ---------------------------------------------------------------------------
+  const CUES = [
+    { t: 1.25, sound: 'pop',   gain: 0.35 },          // blink
+    { t: 3.0,  sound: 'woodblock' },                  // cut
+    { t: 3.2,  sound: 'whoosh', dur: 0.9 },           // firefly enters
+    { t: 5.0,  sound: 'pop' },                        // surprise
+    { t: 6.0,  sound: 'kick' },                       // cut to the reveal
+    { t: 6.05, sound: 'chime', freq: 784 },           // glow on
+    { t: 6.45, sound: 'chime', freq: 1175 },
+    { t: 7.0,  sound: 'chime', freq: 1568, gain: 0.5 } // windows begin to light
+  ];
+
+  // ---------------------------------------------------------------------------
+  // Sound: every voice is synthesized. No files, no network.
+  // ---------------------------------------------------------------------------
+  const Sound = (function () {
+    let ctx = null, master = null, noiseBuf = null;
+
+    function init() {
+      if (MUTED) return null;
+      if (ctx) return ctx;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const limiter = ctx.createDynamicsCompressor();     // keeps stacked cues from clipping
+      limiter.threshold.value = -10;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.15;
+      master = ctx.createGain();
+      master.gain.value = 0.7;
+      master.connect(limiter);
+      limiter.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      const rand = mulberry32(7);
+      for (let i = 0; i < data.length; i++) data[i] = rand() * 2 - 1;
+      return ctx;
+    }
+
+    // Exponential envelope. Exponential ramps cannot reach 0, so use 0.0001.
+    function env(gainParam, t, peak, attack, decay) {
+      gainParam.setValueAtTime(0.0001, t);
+      gainParam.exponentialRampToValueAtTime(peak, t + attack);
+      gainParam.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+    }
+
+    function tone(type, freq, t, peak, attack, decay) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      env(g.gain, t, peak, attack, decay);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + attack + decay + 0.05);
+      return o;
+    }
+
+    const voices = {
+      woodblock(t, c) {
+        const k = c.gain || 1, f = c.freq || 820;
+        tone('triangle', f, t, 0.5 * k, 0.002, 0.08);
+        tone('sine', f * 1.57, t, 0.25 * k, 0.002, 0.05);
+      },
+      tick(t, c) { voices.woodblock(t, { freq: c.high ? 1250 : 900, gain: 0.8 }); },
+      kick(t, c) {
+        const k = c.gain || 1;
+        const o = tone('sine', 140, t, 0.9 * k, 0.004, 0.3);
+        o.frequency.exponentialRampToValueAtTime(45, t + 0.14);
+      },
+      pop(t, c) {
+        const k = c.gain || 1;
+        const o = tone('sine', 500, t, 0.4 * k, 0.003, 0.08);
+        o.frequency.exponentialRampToValueAtTime(1400, t + 0.05);
+      },
+      chime(t, c) {
+        const k = c.gain || 1, f = c.freq || 880;
+        const partials = [[1, 0.3], [2.76, 0.1], [5.4, 0.04]];      // bell-ish, inharmonic
+        partials.forEach(function (pp, i) {
+          tone('sine', f * pp[0], t, pp[1] * k, 0.004, 1.6 / (i + 1));
+        });
+      },
+      whoosh(t, c) {
+        const k = c.gain || 1, d = c.dur || 0.6;
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = 1.2;
+        bp.frequency.setValueAtTime(300, t);
+        bp.frequency.exponentialRampToValueAtTime(2600, t + d);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.35 * k, t + d * 0.6);
+        g.gain.linearRampToValueAtTime(0, t + d);
+        src.connect(bp); bp.connect(g); g.connect(master);
+        src.start(t); src.stop(t + d + 0.05);
+      }
+    };
+
+    function play(name, t, cue) {
+      if (!ctx || !voices[name]) return;
+      voices[name](Math.max(t, ctx.currentTime), cue || {});
+    }
+
+    return { init: init, play: play, get ctx() { return ctx; } };
+  })();
+
+  // ---------------------------------------------------------------------------
+  // Renderer: pure function of time. Same t, same picture, every time.
+  // ---------------------------------------------------------------------------
+  let lastFrame = -1;
+  let lastT = 0;
+  let lastCaption = null;
+  let captionFit = 1;
+  const CAPTION_MAX_W = 720;   // with pop + stroke, stays inside the safe area (140..940)
+
+  function shotIndexAt(t) {
+    for (let i = SHOTS.length - 1; i >= 0; i--) if (t >= SHOTS[i].start) return i;
+    return 0;
+  }
+
+  function setCamera(c) {
+    world.setAttribute('transform',
+      'translate(' + W / 2 + ' ' + H / 2 + ') scale(' + c.s.toFixed(4) + ') translate(' +
+      (-c.cx).toFixed(2) + ' ' + (-c.cy).toFixed(2) + ')');
+  }
+
+  function applyPose(p, frame) {
+    eyes.setAttribute('transform', 'translate(' + p.eyeDX.toFixed(2) + ' ' + p.eyeDY.toFixed(2) + ')');
+    eyeL.setAttribute('ry', p.eyeRY);
+    eyeR.setAttribute('ry', p.eyeRY);
+    const hl = p.eyeRY > 10 ? 1 : 0;
+    hlL.setAttribute('opacity', hl);
+    hlR.setAttribute('opacity', hl);
+    mouth.setAttribute('d', MOUTHS[p.mouth] || MOUTHS.neutral);
+
+    glow.setAttribute('opacity', p.lit.toFixed(3));
+    glow.setAttribute('r', (440 + 18 * Math.sin(frame * 0.9) * p.lit).toFixed(1));
+    warmth.setAttribute('opacity', (0.85 * p.lit).toFixed(3));
+    blushL.setAttribute('opacity', p.lit.toFixed(3));
+    blushR.setAttribute('opacity', p.lit.toFixed(3));
+    const lit = Math.floor(p.windows * windowEls.length + 1e-6);
+    windowEls.forEach(function (w, i) { w.setAttribute('opacity', i < lit ? 1 : 0); });
+
+    firefly.setAttribute('transform',
+      'translate(' + p.fx.toFixed(1) + ' ' + p.fy.toFixed(1) + ') scale(' + p.fScale + ')');
+    wing.setAttribute('transform', frame % 2 ? 'rotate(-40)' : 'rotate(-10)');   // flap on ones
+  }
+
+  function drawStars(frame) {
+    const beat = frame >> 2;                                 // twinkle every 4 frames
+    for (let i = 0; i < stars.length; i++) {
+      stars[i].setAttribute('opacity', (i * 7 + beat) % 5 === 0 ? 0.3 : 0.85);
+    }
+  }
+
+  function drawBoil(frame) {
+    if (REDUCED) return;
+    boilNoise.setAttribute('seed', String(1 + (Math.floor(frame / 2) % 3)));   // boil on twos
+  }
+
+  function drawCaption(t, frame) {
+    let cue = null;
+    for (let i = 0; i < CAPTIONS.length; i++) {
+      if (t >= CAPTIONS[i].start && t < CAPTIONS[i].end) { cue = CAPTIONS[i]; break; }
+    }
+    const text = cue ? cue.text : '';
+    if (text !== lastCaption) {
+      captionEl.textContent = text;
+      lastCaption = text;
+      const w = text ? captionEl.getComputedTextLength() : 0;  // auto-fit long lines
+      captionFit = w > CAPTION_MAX_W ? CAPTION_MAX_W / w : 1;
+    }
+    let s = 1;
+    if (cue && !REDUCED) {
+      const age = frame - Math.round(cue.start * FPS);
+      if (age === 0) s = 1.08;                               // two-frame pop-in
+      else if (age === 1) s = 1.03;
+    }
+    captionEl.setAttribute('transform', 'translate(540 1400) scale(' + (s * captionFit).toFixed(4) + ')');
+  }
+
+  function drawDebug(frame, t, shotIdx) {
+    if (debugEl.classList.contains('hidden')) return;
+    timecodeEl.textContent = 'f' + String(frame).padStart(3, '0') + '  ' + t.toFixed(2) + 's  ' +
+      'shot ' + (shotIdx + 1) + '/' + SHOTS.length;
+  }
+
+  function render(tIn) {
+    const t = clamp(tIn, 0, DURATION);
+    lastT = t;
+    const frame = Math.min(Math.floor(t * FPS + 1e-6), TOTAL_FRAMES);
+    if (frame === lastFrame) return;                          // stepped clock: draw only on new frames
+    lastFrame = frame;
+    const tq = frame / FPS;
+    const idx = shotIndexAt(tq);
+    const shot = SHOTS[idx];
+    const lt = tq - shot.start;
+    setCamera(shot.camera(REDUCED ? 0 : lt));
+    const pose = basePose();
+    shot.draw(pose, lt, tq, frame);
+    applyPose(pose, frame);
+    drawStars(frame);
+    drawBoil(frame);
+    drawCaption(tq, frame);
+    drawDebug(frame, tq, idx);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Stage scaling: fit 1080x1920 into any viewport, letterboxed and centred.
+  // ---------------------------------------------------------------------------
+  function fit() {
+    const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    const x = (window.innerWidth - W * s) / 2, y = (window.innerHeight - H * s) / 2;
+    stage.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  // ---------------------------------------------------------------------------
+  // Playback state machine: idle -> countdown -> playing -> done
+  // The clock is the AudioContext clock when audio runs, so picture and sound
+  // share one timeline. Otherwise it falls back to performance.now().
+  // ---------------------------------------------------------------------------
+  let state = 'idle';
+  let origin = 0;
+  let useAudioClock = false;
+  let scrubFrame = 0;
+  let lastCount = null;
+
+  function now() {
+    return useAudioClock ? Sound.ctx.currentTime : performance.now() / 1000;
+  }
+
+  function say(msg) { statusEl.textContent = msg; }
+
+  async function start() {
+    if (state !== 'idle' && state !== 'scrub') return;
+    state = 'countdown';
+    controls.classList.add('hidden');
+    const ctx = Sound.init();
+    if (ctx && ctx.state !== 'running') {
+      try { await ctx.resume(); } catch (e) { /* audio blocked: run silent */ }
+    }
+    useAudioClock = !!(ctx && ctx.state === 'running');
+    origin = now() + 0.1;
+    for (let k = 0; k < COUNTDOWN; k++) Sound.play('tick', origin + k, { high: k === COUNTDOWN - 1 });
+    CUES.forEach(function (c) { Sound.play(c.sound, origin + COUNTDOWN + c.t, c); });
+    lastFrame = -1;
+    lastCount = null;
+    say('Playing');
+    requestAnimationFrame(loop);
+  }
+
+  function loop() {
+    const el = now() - origin;
+    if (state === 'countdown') {
+      if (el < COUNTDOWN) {
+        const n = COUNTDOWN - Math.floor(Math.max(el, 0));
+        if (n !== lastCount) {
+          countdownEl.textContent = String(n);
+          countdownEl.classList.add('show');
+          lastCount = n;
+        }
+        render(0);
+        requestAnimationFrame(loop);
+        return;
+      }
+      countdownEl.classList.remove('show');
+      state = 'playing';
+    }
+    if (state === 'playing') {
+      const t = el - COUNTDOWN;
+      if (t >= DURATION) {
+        render(DURATION);                                    // hold the final frame
+        state = 'done';
+        say('Finished. Press R to reset.');
+        return;
+      }
+      render(t);
+      requestAnimationFrame(loop);
+    }
+  }
+
+  function reset() {
+    state = 'idle';
+    scrubFrame = 0;
+    lastFrame = -1;
+    render(0);
+    controls.classList.remove('hidden');
+    playBtn.focus();
+    say('Ready');
+  }
+
+  playBtn.addEventListener('click', start);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      start();
+    } else if ((e.key === 'r' || e.key === 'R') && (state === 'done' || state === 'scrub')) {
+      reset();
+    } else if (DEBUG && (state === 'idle' || state === 'scrub') &&
+               (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault();
+      const step = (e.shiftKey ? FPS : 1) * (e.key === 'ArrowRight' ? 1 : -1);
+      scrubFrame = Math.max(0, Math.min(TOTAL_FRAMES, scrubFrame + step));
+      state = 'scrub';
+      controls.classList.add('hidden');
+      render(scrubFrame / FPS);
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Frame-accurate capture hook for headless tools (e.g. Playwright):
+  //   for (f = 0; f <= film.frames; f++) { film.seek(f / film.fps); screenshot(); }
+  // ---------------------------------------------------------------------------
+  window.film = {
+    fps: FPS,
+    duration: DURATION,
+    frames: TOTAL_FRAMES,
+    shots: SHOTS.map(function (s) { return { name: s.name, start: s.start, dur: s.dur }; }),
+    seek: function (t) {
+      state = 'still';
+      controls.classList.add('hidden');
+      countdownEl.classList.remove('show');
+      lastFrame = -1;
+      render(t);
+    },
+    debug: function (on) { debugEl.classList.toggle('hidden', !on); lastFrame = -1; render(lastT); }
+  };
+
+  // ---------------------------------------------------------------------------
+  // Boot
+  // ---------------------------------------------------------------------------
+  if (DEBUG) debugEl.classList.remove('hidden');
+  if (REDUCED) tomo.removeAttribute('filter');
+  if (!isNaN(STILL)) {
+    state = 'still';
+    controls.classList.add('hidden');
+    render(STILL);
+  } else {
+    render(0);
+    playBtn.focus();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "coderina-skills",
+  "version": "1.1.0",
+  "description": "UX/UI and e-commerce agent skills by Diana Coderina: brand identity and CSS tokens, a 7-stage design pipeline, an e-commerce UX and WCAG 2.2 auditor, competitor design research, and an SVG cartoon director.",
+  "author": {
+    "name": "Diana Coderina",
+    "url": "https://diana.coderina.com"
+  },
+  "homepage": "https://coderina.com",
+  "license": "MIT",
+  "keywords": ["design", "ux", "ui", "e-commerce", "accessibility", "brand", "design-tokens", "svg", "animation"]
+}

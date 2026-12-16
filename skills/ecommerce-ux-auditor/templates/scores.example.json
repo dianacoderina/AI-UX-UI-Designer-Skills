@@ -1,0 +1,24 @@
+{
+  "store": "Fernway Goods (fictional)",
+  "audited": "2026-12-16",
+  "widths": [375, 768, 1280],
+  "scores": {
+    "first_impression": 5,
+    "navigation_search": 7,
+    "merchandising": 6,
+    "pdp": 5,
+    "cart_checkout": 3,
+    "trust_honesty": 3,
+    "accessibility": 4,
+    "mobile": 6,
+    "performance_media": 6
+  },
+  "findings": [
+    { "id": "F-01", "severity": "P0", "dimension": "cart_checkout", "title": "Cart drawer close and quantity buttons have no accessible name and cannot be reached by keyboard", "effort": "S", "status": "open" },
+    { "id": "F-02", "severity": "P1", "dimension": "trust_honesty", "title": "Countdown timer resets on every page load (fake urgency)", "effort": "S", "status": "open" },
+    { "id": "F-03", "severity": "P1", "dimension": "accessibility", "title": "Sale price #e07a5f on #ffffff is 2.95:1", "effort": "S", "status": "open" },
+    { "id": "F-04", "severity": "P1", "dimension": "pdp", "title": "Sold-out sizes look selectable and fail silently on Add to bag", "effort": "M", "status": "open" },
+    { "id": "F-05", "severity": "P2", "dimension": "performance_media", "title": "Hero image is loading=lazy and has no width/height", "effort": "S", "status": "fixed" },
+    { "id": "F-06", "severity": "P3", "dimension": "first_impression", "title": "Three identical icon cards under the hero", "effort": "M", "status": "open" }
+  ]
+}

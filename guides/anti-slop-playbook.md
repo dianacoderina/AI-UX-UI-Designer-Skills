@@ -63,4 +63,4 @@ Before shipping any storefront or landing page, check these 6 things:
 3. **Honest states:** Out-of-stock variants look disabled and explain why; empty cart states offer a helpful next step.
 4. **No decorative icon soup:** Replace generic Lucide/emoji icon grids with real photography, clear typography, or product details.
 5. **8-width responsive check:** Verify `320px`, `375px`, `480px`, `768px`, `1024px`, `1280px`, `1440px`, and `1920px`.
-6. **Accessible contrast & focus:** Every button, input, and price label passes WCAG AA (`4.5:1` text, `3:1` UI).
+6. **Accessible contrast & focus:** Every button, input, and price label passes WCAG 2.2 AA (`4.5:1` text, `3:1` UI and focus indicators), and tap targets are at least `24x24px` (aim for `44x44px`).

@@ -1,69 +1,375 @@
-/* Coderina Brand Identity Token Template
-   Customize values per brand brief; consume semantic tokens in components. */
+/* ==========================================================================
+   Coderina Brand Identity Token Template
+   brand-identity-system skill -- Diana Coderina (diana.coderina.com · coderina.com)
 
+   Two layers:
+     1. PRIMITIVES  -- raw, named values (--clay-600, --sand-100). Never used
+                       directly in components.
+     2. SEMANTIC    -- roles (--surface-canvas, --ink-primary, --accent-primary).
+                       Components consume ONLY these. Dark mode remaps these.
+
+   Sample palette: "Warm Clay" -- terracotta accent on warm paper.
+   Every text/UI pair below passes WCAG 2.2 AA in light and dark.
+   Re-verify after any edit:
+     python3 scripts/contrast_check.py references/tokens-template.css
+
+   Replace values per brand brief; keep the token NAMES stable so components,
+   Tailwind @theme, Shopify settings, and Figma variables stay mapped.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   LAYER 1 -- PRIMITIVES
+   Ramps built in OKLCH (see scripts/oklch_ramp.py), stored as hex for
+   compatibility with Figma, Shopify settings, and email clients.
+   -------------------------------------------------------------------------- */
 :root {
-  /* 1. Surfaces (60%) */
-  --surface-canvas: #f7efe8;
-  --surface-elevated: #fffdfb;
-  --surface-subtle: #efe4dc;
-  --border-subtle: #e4d6ca;
-  --border-strong: #c9b7a8;
+  /* Sand -- warm neutrals (60% canvas + 30% ink) */
+  --sand-0:   #fffdfb;
+  --sand-50:  #f7efe8;
+  --sand-100: #efe4dc;
+  --sand-200: #e4d6ca;
+  --sand-300: #c9b7a8;
+  --sand-400: #a8998e;
+  --sand-500: #8a7a70;
+  --sand-600: #6b5e56;
+  --sand-700: #5e524b;
+  --sand-800: #3d3430;
+  --sand-850: #2e2824;
+  --sand-900: #2a2421;
+  --sand-925: #241f1c;
+  --sand-950: #1a1614;
+  --sand-cream: #f4ece6;
+  --sand-mist:  #cfc2b8;
+  --sand-warm:  #8c7c71;
 
-  /* 2. Ink (30%) */
-  --ink-primary: #2a2421;
-  --ink-secondary: #5e524b;
-  --ink-muted: #7b6d65;
-  --ink-inverse: #fffdfb;
+  /* Clay -- brand accent (10%) */
+  --clay-100: #f7d9cb;
+  --clay-200: #f7c2a8;
+  --clay-300: #e8a68e;
+  --clay-400: #e0957a;
+  --clay-500: #b5654b;   /* brand seed: logo, illustration -- NOT for text or CTA fills */
+  --clay-600: #a0533a;   /* CTA fill: white text passes 4.5:1 */
+  --clay-700: #8a4530;   /* hover, links, accent text */
+  --clay-800: #6e3624;
+  --clay-900: #3a2620;
 
-  /* 3. Brand Accent & Semantic (10%) */
-  --accent-primary: #b5654b;
-  --accent-primary-hover: #9c523a;
-  --accent-soft: #f7c2a8;
-  --status-success: #2f6b48;
-  --status-warning: #9a6318;
-  --status-error: #a63a3a;
+  /* Status hues */
+  --moss-100: #e3efe6;  --moss-300: #8fcca5;  --moss-700: #2f6b48;  --moss-900: #1f2e24;
+  --amber-100: #f8ecd6; --amber-300: #e6b766; --amber-700: #8a560f; --amber-900: #33281a;
+  --brick-100: #f8e1df; --brick-300: #f09a9a; --brick-700: #a63a3a; --brick-900: #3a2020;
+  --harbor-100: #e2ecf4; --harbor-300: #9cc3e6; --harbor-700: #2f5f86; --harbor-900: #1d2a36;
 
-  /* 4. E-Commerce Tokens (optional) */
-  --price-ink: var(--ink-primary);
-  --price-compare-ink: var(--ink-muted);
-  --badge-new-bg: #a7d2b7;
-  --badge-new-ink: #1e3829;
-  --badge-sale-bg: #f2b1bf;
-  --badge-sale-ink: #4a1c26;
+  /* Badges and soft tints */
+  --rose-200: #f2b1bf;  --rose-800: #5a2431;  --rose-900: #4a1c26;  --rose-50: #fbd3dc;
+  --sage-200: #a7d2b7;  --sage-800: #23402f;  --sage-900: #1e3829;  --sage-50: #cdebd8;
+  --sage-tint: #e6ece3; --sage-shade: #2a2622;
+}
 
-  /* 5. Typography */
-  --font-display: "Instrument Serif", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.375rem;
-  --text-2xl: clamp(1.75rem, 2.5vw, 2.25rem);
-  --text-display: clamp(2.5rem, 5vw, 4rem);
+/* --------------------------------------------------------------------------
+   LAYER 2 -- SEMANTIC TOKENS (light, default)
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
 
-  /* 6. Spacing, Radius & Elevation */
+  /* 1. Surfaces -- the 60% */
+  --surface-canvas:   var(--sand-50);
+  --surface-elevated: var(--sand-0);
+  --surface-subtle:   var(--sand-100);
+  --surface-inverse:  var(--sand-900);
+  --surface-overlay:  rgba(26, 22, 20, 0.48);   /* scrim behind drawers/modals */
+  --border-subtle:    var(--sand-200);          /* decorative dividers only (exempt from 3:1) */
+  --border-strong:    var(--sand-500);          /* input + control borders: 3:1 on all surfaces */
+
+  /* 2. Ink -- the 30% */
+  --ink-primary:   var(--sand-900);
+  --ink-secondary: var(--sand-700);
+  --ink-muted:     var(--sand-600);   /* still 4.5:1 -- muted never means illegible */
+  --ink-inverse:   var(--sand-0);
+  --ink-disabled:  var(--sand-500);   /* disabled controls are exempt, but keep them readable */
+
+  /* 3. Accent -- the 10% */
+  --accent-primary:       var(--clay-600);
+  --accent-primary-hover: var(--clay-700);
+  --accent-primary-press: var(--clay-800);
+  --accent-soft:          var(--clay-100);
+  --accent-ink:           var(--clay-700);   /* accent used as text */
+  --ink-on-accent:        var(--sand-0);
+  --link:                 var(--clay-700);
+  --link-hover:           var(--clay-800);
+
+  /* 4. Focus -- SC 2.4.7 visible, SC 2.4.11 not obscured, SC 1.4.11 3:1 */
+  --focus-ring:        var(--sand-900);
+  --focus-ring-width:  2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-shadow: 0 0 0 var(--focus-ring-offset) var(--surface-canvas),
+                       0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--focus-ring);
+
+  /* 5. Status -- ink on its own tinted surface; always paired with icon + text */
+  --status-success-ink:     var(--moss-700);
+  --status-success-surface: var(--moss-100);
+  --status-warning-ink:     var(--amber-700);
+  --status-warning-surface: var(--amber-100);
+  --status-error-ink:       var(--brick-700);
+  --status-error-surface:   var(--brick-100);
+  --status-info-ink:        var(--harbor-700);
+  --status-info-surface:    var(--harbor-100);
+
+  /* 6. Commerce */
+  --price-ink:         var(--ink-primary);
+  --price-compare-ink: var(--ink-muted);          /* struck-through original price */
+  --price-sale-ink:    var(--brick-700);
+  --badge-sale-bg:     var(--rose-200);
+  --badge-sale-ink:    var(--rose-900);
+  --badge-new-bg:      var(--sage-200);
+  --badge-new-ink:     var(--sage-900);
+  --stock-low-ink:     var(--amber-700);          /* "Only 3 left" -- truthful, never fake */
+  --stock-out-ink:     var(--ink-muted);
+  --trust-surface:     var(--sage-tint);          /* shipping / returns reassurance strip */
+  --rating-ink:        var(--ink-primary);        /* real reviews only */
+}
+
+
+/* --------------------------------------------------------------------------
+   DARK MODE -- a remap, not an inversion.
+   Lighter surfaces mean "closer"; accents get lighter and calmer;
+   CTA labels flip to dark ink. Keep both blocks below identical
+   (contrast_check.py warns if they drift).
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --surface-canvas:   var(--sand-950);
+  --surface-elevated: var(--sand-925);
+  --surface-subtle:   var(--sand-850);
+  --surface-inverse:  var(--sand-cream);
+  --surface-overlay:  rgba(0, 0, 0, 0.6);
+  --border-subtle:    var(--sand-800);
+  --border-strong:    var(--sand-warm);
+
+  --ink-primary:   var(--sand-cream);
+  --ink-secondary: var(--sand-mist);
+  --ink-muted:     var(--sand-400);
+  --ink-inverse:   var(--sand-900);
+  --ink-disabled:  var(--sand-500);
+
+  --accent-primary:       var(--clay-400);
+  --accent-primary-hover: var(--clay-300);
+  --accent-primary-press: var(--clay-200);
+  --accent-soft:          var(--clay-900);
+  --accent-ink:           var(--clay-300);
+  --ink-on-accent:        var(--sand-950);
+  --link:                 var(--clay-300);
+  --link-hover:           var(--clay-200);
+
+  --focus-ring: var(--sand-cream);
+
+  --status-success-ink:     var(--moss-300);
+  --status-success-surface: var(--moss-900);
+  --status-warning-ink:     var(--amber-300);
+  --status-warning-surface: var(--amber-900);
+  --status-error-ink:       var(--brick-300);
+  --status-error-surface:   var(--brick-900);
+  --status-info-ink:        var(--harbor-300);
+  --status-info-surface:    var(--harbor-900);
+
+  --price-sale-ink: var(--brick-300);
+  --badge-sale-bg:  var(--rose-800);
+  --badge-sale-ink: var(--rose-50);
+  --badge-new-bg:   var(--sage-800);
+  --badge-new-ink:  var(--sage-50);
+  --stock-low-ink:  var(--amber-300);
+  --trust-surface:  var(--sage-shade);
+
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --shadow-lift: 0 14px 32px rgba(0, 0, 0, 0.44);
+}
+
+/* Follow the OS unless the visitor chose a theme explicitly. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --surface-canvas:   var(--sand-950);
+    --surface-elevated: var(--sand-925);
+    --surface-subtle:   var(--sand-850);
+    --surface-inverse:  var(--sand-cream);
+    --surface-overlay:  rgba(0, 0, 0, 0.6);
+    --border-subtle:    var(--sand-800);
+    --border-strong:    var(--sand-warm);
+
+    --ink-primary:   var(--sand-cream);
+    --ink-secondary: var(--sand-mist);
+    --ink-muted:     var(--sand-400);
+    --ink-inverse:   var(--sand-900);
+    --ink-disabled:  var(--sand-500);
+
+    --accent-primary:       var(--clay-400);
+    --accent-primary-hover: var(--clay-300);
+    --accent-primary-press: var(--clay-200);
+    --accent-soft:          var(--clay-900);
+    --accent-ink:           var(--clay-300);
+    --ink-on-accent:        var(--sand-950);
+    --link:                 var(--clay-300);
+    --link-hover:           var(--clay-200);
+
+    --focus-ring: var(--sand-cream);
+
+    --status-success-ink:     var(--moss-300);
+    --status-success-surface: var(--moss-900);
+    --status-warning-ink:     var(--amber-300);
+    --status-warning-surface: var(--amber-900);
+    --status-error-ink:       var(--brick-300);
+    --status-error-surface:   var(--brick-900);
+    --status-info-ink:        var(--harbor-300);
+    --status-info-surface:    var(--harbor-900);
+
+    --price-sale-ink: var(--brick-300);
+    --badge-sale-bg:  var(--rose-800);
+    --badge-sale-ink: var(--rose-50);
+    --badge-new-bg:   var(--sage-800);
+    --badge-new-ink:  var(--sage-50);
+    --stock-low-ink:  var(--amber-300);
+    --trust-surface:  var(--sage-shade);
+
+    --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.32);
+    --shadow-lift: 0 14px 32px rgba(0, 0, 0, 0.44);
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   TYPOGRAPHY, SPACE, SHAPE, DEPTH, LAYOUT, MOTION (theme-independent)
+   -------------------------------------------------------------------------- */
+:root {
+  /* Families -- metric-matched fallbacks are declared with @font-face in
+     references/typography.md to avoid layout shift while fonts load. */
+  --font-display: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", system-ui, -apple-system,
+               "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Fluid scale: 16px @ 360px (ratio 1.2) -> 18px @ 1280px (ratio 1.25).
+     Generated by: python3 scripts/type_scale.py */
+  --text-xs:   0.75rem;   /* badges, legal -- never body copy */
+  --text-sm:   clamp(0.8333rem, 0.8072rem + 0.1159vw, 0.9rem);
+  --text-base: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  --text-lg:   clamp(1.2rem, 1.1193rem + 0.3587vw, 1.4062rem);
+  --text-xl:   clamp(1.44rem, 1.3156rem + 0.5527vw, 1.7578rem);
+  --text-2xl:  clamp(1.728rem, 1.5444rem + 0.8161vw, 2.1973rem);
+  --text-3xl:  clamp(2.0736rem, 1.8103rem + 1.1704vw, 2.7466rem);
+  --text-4xl:  clamp(2.4883rem, 2.1186rem + 1.6433vw, 3.4332rem);
+  --text-5xl:  clamp(2.986rem, 2.4751rem + 2.2705vw, 4.2915rem);
+
+  /* Line height & tracking */
+  --leading-tight: 1.08;    /* display */
+  --leading-snug: 1.25;     /* headings */
+  --leading-body: 1.6;      /* paragraphs */
+  --tracking-display: -0.02em;
+  --tracking-body: 0;
+  --tracking-caps: 0.08em;  /* small uppercase labels */
+  --measure: 66ch;          /* comfortable line length; 45-75ch range */
+
+  /* Numerals: aligned prices, totals, and quantities */
+  --numeric-price: tabular-nums lining-nums;
+
+  /* Spacing -- 4px base, 8px rhythm */
+  --space-0: 0;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
+  --space-24: 6rem;
+  --space-section: clamp(3rem, 2rem + 4vw, 6rem);
 
+  /* Hit areas -- SC 2.5.8 minimum 24x24; 44x44 recommended (Apple HIG, SC 2.5.5 AAA) */
+  --target-min: 24px;
+  --target-comfortable: 44px;
+
+  /* Shape -- pick ONE personality per brand and stay with it */
+  --radius-none: 0;
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-pill: 9999px;
+  --radius-control: var(--radius-sm);   /* buttons, inputs */
+  --radius-card: var(--radius-md);      /* product cards, drawers */
+  --border-width: 1px;
 
+  /* Depth (light values; dark overrides above) */
   --shadow-soft: 0 8px 24px rgba(92, 71, 56, 0.08);
   --shadow-lift: 0 14px 32px rgba(92, 71, 56, 0.12);
 
-  /* 7. Motion */
+  /* Layout */
+  --container-narrow: 42rem;    /* articles, policies */
+  --container-default: 72rem;   /* most pages */
+  --container-wide: 90rem;      /* collection grids, hero */
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --header-height: 4rem;        /* use for scroll-padding-top so focus is not obscured */
+
+  /* Layers -- a named stack, no magic numbers */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;     /* sticky header, sticky add-to-cart bar */
+  --z-drawer: 200;     /* cart drawer, filter drawer */
+  --z-modal: 300;
+  --z-toast: 400;
+  --z-skip-link: 500;
+
+  /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-instant: 80ms;
   --duration-fast: 150ms;
   --duration-base: 260ms;
+  --duration-slow: 420ms;   /* drawers and large surfaces only */
+}
+
+/* Respect reduced motion: keep feedback, drop travel. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   BASE HOOKS -- the minimum wiring that makes the tokens real.
+   -------------------------------------------------------------------------- */
+html {
+  scroll-padding-top: calc(var(--header-height) + var(--space-4)); /* SC 2.4.11 */
+}
+
+body {
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.price,
+[data-price] {
+  color: var(--price-ink);
+  font-variant-numeric: var(--numeric-price);
 }
