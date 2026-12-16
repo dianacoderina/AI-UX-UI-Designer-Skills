@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>coderina skills — curated agent skills by diana coderina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #f5ece5;
+      --surface: #fffdfb;
+      --border: #e4d6ca;
+      --ink: #2a2421;
+      --ink-soft: #685c55;
+      --accent: #b5654b;
+      --peach: #f7c2a8;
+      --sky: #9ec4e6;
+      --sage: #a7d2b7;
+      --lavender: #c1b4dc;
+      --pink: #f2b1bf;
+      --butter: #f4d88c;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(92, 71, 56, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 32px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--ink-soft);
+    }
+
+    .topbar nav { display: flex; gap: 20px; }
+    .topbar a { color: inherit; text-decoration: none; }
+    .topbar a:hover { color: var(--ink); }
+    .brand-serif {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.25rem;
+      color: var(--ink);
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 64px 24px 120px;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 64px;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(2.75rem, 6vw, 4.5rem);
+      font-weight: 400;
+      line-height: 1.05;
+      margin-bottom: 18px;
+    }
+
+    h1 em { color: var(--accent); font-style: italic; }
+
+    .hero p {
+      color: var(--ink-soft);
+      font-size: 1.0625rem;
+    }
+
+    .section-title {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 2rem;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-bottom: 64px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card:hover { transform: translateY(-3px); }
+
+    .folder-icon {
+      width: 44px;
+      height: 34px;
+      border-radius: 8px;
+      position: relative;
+      margin-bottom: 6px;
+    }
+
+    .folder-icon::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 0;
+      width: 18px;
+      height: 8px;
+      border-radius: 5px 5px 0 0;
+      background: inherit;
+      filter: brightness(0.92);
+    }
+
+    .card h3 { font-size: 1.05rem; font-weight: 600; }
+    .card p { font-size: 0.9rem; color: var(--ink-soft); flex: 1; }
+    .card a {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .card a:hover { text-decoration: underline; }
+
+    .legends {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .legend-row:last-child { border-bottom: none; }
+    .legend-name { font-weight: 600; }
+    .legend-author { color: var(--ink-soft); font-size: 0.9rem; }
+    .legend-link {
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 253, 251, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      font-size: 0.85rem;
+    }
+
+    .dock a { color: var(--ink); text-decoration: none; font-weight: 500; }
+    .dock a:hover { color: var(--accent); }
+    .dot { width: 10px; height: 10px; border-radius: 4px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand-serif">diana coderina</span>
+    <nav>
+      <a href="#skills">skills</a>
+      <a href="#legends">credits</a>
+      <a href="https://diana.coderina.com">diana.coderina.com</a>
+      <a href="https://coderina.com">coderina.com</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">ux/ui &amp; e-commerce agent skills</p>
+      <h1>making little skills for <em>thoughtful</em> sites.</h1>
+      <p>Process before pixels. Taste before templates. A curated repository of agent skills, design systems, and credited community tools—built for designers and storefronts.</p>
+    </section>
+
+    <section id="skills">
+      <h2 class="section-title">my desktop</h2>
+      <p class="section-sub">Original skills authored for real UX, brand, and e-commerce workflows.</p>
+      <div class="folder-grid">
+        <article class="card">
+          <div class="folder-icon" style="background: var(--peach);"></div>
+          <h3>brand-identity-system</h3>
+          <p>Brand positioning, voice, 60/30/10 WCAG-checked palettes, typography pairing, and CSS design tokens.</p>
+          <a href="../skills/brand-identity-system/SKILL.md">open SKILL.md →</a>
+        </article>
+        <article class="card">
+          <div class="folder-icon" style="background: var(--sky);"></div>
+          <h3>design-process-pipeline</h3>
+          <p>7-stage design workflow: Discovery Grill, Brief, IA, Tokens, Tasks, Build, and Autonomous QA.</p>
+          <a href="../skills/design-process-pipeline/SKILL.md">open SKILL.md →</a>
+        </article>
+        <article class="card">
+          <div class="folder-icon" style="background: var(--sage);"></div>
+          <h3>ecommerce-ux-auditor</h3>
+          <p>Scores PDP, cart, checkout friction, WCAG 2.1 AA accessibility, mobile ergonomics, and AI-slop tells.</p>
+          <a href="../skills/ecommerce-ux-auditor/SKILL.md">open SKILL.md →</a>
+        </article>
+        <article class="card">
+          <div class="folder-icon" style="background: var(--pink);"></div>
+          <h3>competitor-design-research</h3>
+          <p>Turns scattered storefront inspiration into a 6-lens teardown and 3 concrete design bets.</p>
+          <a href="../skills/competitor-design-research/SKILL.md">open SKILL.md →</a>
+        </article>
+        <article class="card">
+          <div class="folder-icon" style="background: var(--lavender);"></div>
+          <h3>svg-cartoon-director</h3>
+          <p>60-second vertical (1080×1920) hand-inked SVG story videos with Web Audio—zero raster slop.</p>
+          <a href="../skills/svg-cartoon-director/SKILL.md">open SKILL.md →</a>
+        </article>
+        <article class="card">
+          <div class="folder-icon" style="background: var(--butter);"></div>
+          <h3>55-tool ecosystem</h3>
+          <p>55 free plugins, skills, and MCP servers across 11 teams, with exact install lines.</p>
+          <a href="../guides/ecosystem-55-tools.md">open directory →</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="legends">
+      <h2 class="section-title">credited community legends</h2>
+      <p class="section-sub">Established open-source skills showcased as-is with full attribution.</p>
+      <div class="legends">
+        <div class="legend-row">
+          <div><span class="legend-name">gstack</span> <span class="legend-author">by Garry Tan (YC)</span></div>
+          <a class="legend-link" href="https://github.com/garrytan/gstack">github.com/garrytan/gstack</a>
+        </div>
+        <div class="legend-row">
+          <div><span class="legend-name">emil-design-eng</span> <span class="legend-author">by Emil Kowalski</span></div>
+          <a class="legend-link" href="https://github.com/emilkowalski/skills">github.com/emilkowalski/skills</a>
+        </div>
+        <div class="legend-row">
+          <div><span class="legend-name">web-design-guidelines</span> <span class="legend-author">by Vercel Labs</span></div>
+          <a class="legend-link" href="https://github.com/vercel-labs/agent-skills">github.com/vercel-labs/agent-skills</a>
+        </div>
+        <div class="legend-row">
+          <div><span class="legend-name">Hallmark</span> <span class="legend-author">by Together AI (Nutlope)</span></div>
+          <a class="legend-link" href="https://github.com/Nutlope/hallmark">github.com/Nutlope/hallmark</a>
+        </div>
+        <div class="legend-row">
+          <div><span class="legend-name">Impeccable</span> <span class="legend-author">by Paul Bakaus</span></div>
+          <a class="legend-link" href="https://github.com/pbakaus/impeccable">github.com/pbakaus/impeccable</a>
+        </div>
+        <div class="legend-row">
+          <div><span class="legend-name">designer-skills</span> <span class="legend-author">by Julian Oczkowski</span></div>
+          <a class="legend-link" href="https://github.com/julianoczkowski/designer-skills">github.com/julianoczkowski/designer-skills</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dock" aria-label="Quick links">
+    <span class="dot" style="background: var(--peach);"></span>
+    <a href="../guides/anti-slop-playbook.md">playbook</a>
+    <span class="dot" style="background: var(--sage);"></span>
+    <a href="../prompts/ecommerce-storefront-prompts.md">prompts</a>
+    <span class="dot" style="background: var(--sky);"></span>
+    <a href="../guides/credits-and-attributions.md">credits</a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 280" width="1100" height="280" role="img" aria-label="The Coderina Agent Design Workflow: Designer, Animator, Reviewer">
+  <rect width="1100" height="280" rx="20" fill="#F7EFE8"/>
+  <rect x="12" y="12" width="1076" height="256" rx="14" fill="none" stroke="#E4D6CA" stroke-width="1.2"/>
+
+  <text x="550" y="48" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#2A2421">
+    The Anti-Slop Agent Workflow <tspan font-style="italic" fill="#B5654B">(in order)</tspan>
+  </text>
+
+  <!-- Step 1: Designer -->
+  <g transform="translate(46, 76)">
+    <rect width="304" height="164" rx="16" fill="#FFFDFB" stroke="#E4D6CA" stroke-width="1.2"/>
+    <rect x="18" y="18" width="94" height="24" rx="12" fill="#F7C2A8"/>
+    <text x="65" y="34" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#3B2A22">01 · DESIGNER</text>
+    <text x="18" y="68" font-family="Georgia, serif" font-size="19" fill="#2A2421">Before you build</text>
+    <text x="18" y="94" font-family="-apple-system, sans-serif" font-size="13" fill="#685C55">Grill requirements, lock brand</text>
+    <text x="18" y="113" font-family="-apple-system, sans-serif" font-size="13" fill="#685C55">identity, IA, typography, palette,</text>
+    <text x="18" y="132" font-family="-apple-system, sans-serif" font-size="13" fill="#685C55">and CSS design tokens first.</text>
+  </g>
+
+  <!-- Arrow 1 -->
+  <path d="M362 158 L386 158 M380 152 L386 158 L380 164" stroke="#B5654B" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 2: Animator -->
+  <g transform="translate(398, 76)">
+    <rect width="304" height="164" rx="16" fill="#FFFDFB" stroke="#E4D6CA" stroke-width="1.2"/>
+    <rect x="18" y="18" width="98" height="24" rx="12" fill="#9EC4E6"/>
+    <text x="67" y="34" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#1F3242">02 · ANIMATOR</text>
+    <text x="18" y="68" font-family="Georgia, serif" font-size="19" fill="#2A2421">While it builds</text>
+    <text x="18" y="94" font-family="-apple-system, sans-serif" font-size="13" fill="#685C55">One deliberate focal moment.</text>
+    <text x="18" y="113" font-family="-apple-system, sans-serif" font-size="13" fill="#685C55">Tactile micro-interactions &amp; motion</text>
+    <text x="18" y="132" font-family="-apple-system, sans-serif" font-size="13" fill="#685C55">discipline (Emil Kowalski / GSAP).</text>
+  </g>
+
+  <!-- Arrow 2 -->
+  <path d="M714 158 L738 158 M732 152 L738 158 L732 164" stroke="#B5654B" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 3: Reviewer -->
+  <g transform="translate(750, 76)">
+    <rect width="304" height="164" rx="16" fill="#FFFDFB" stroke="#E4D6CA" stroke-width="1.2"/>
+    <rect x="18" y="18" width="98" height="24" rx="12" fill="#A7D2B7"/>
+    <text x="67" y="34" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#1E3829">03 · REVIEWER</text>
+    <text x="18" y="68" font-family="Georgia, serif" font-size="19" fill="#2A2421">After it's built</text>
+    <text x="18" y="94" font-family="-apple-system, sans-serif" font-size="13" fill="#685C55">Audit UX heuristics, WCAG a11y,</text>
+    <text x="18" y="113" font-family="-apple-system, sans-serif" font-size="13" fill="#685C55">e-commerce checkout friction, and</text>
+    <text x="18" y="132" font-family="-apple-system, sans-serif" font-size="13" fill="#685C55">8-width responsive polish.</text>
+  </g>
+</svg>
